@@ -5,10 +5,10 @@
 \label{sec:ia}
 
 A ferramenta foi o Claude Code (Anthropic), com o modelo Claude Opus
-5.5, numa única sessão em 25/11/2026, aberta no diretório do
-repositório. Nela a ferramenta lia arquivos, rodava comandos
+5.5, numa sessão aberta em 25/11/2026 no diretório do repositório e
+retomada em 07/12/2026. Nela a ferramenta lia arquivos, rodava comandos
 (\texttt{cabal}, os testes, o Python) e editava o código. Os prompts
-estão abaixo como foram digitados, sem correção. Os três últimos
+estão abaixo como foram digitados, sem correção. Os prompts 2 a 4
 respondem a perguntas que a ferramenta fez ao fim da resposta anterior.
 
 \subsection*{Prompt 1}
@@ -110,12 +110,100 @@ apêndice, em arquivos separados do relatório do TP1, a partir do
 código, dos testes e do histórico da sessão, e compilou o PDF
 conferindo o limite de oito páginas.
 
+\subsection*{Prompt 5}
+
+Uma revisão do trabalho, colada inteira como prompt:
+
+% sloppy: o texto colado tem nomes de arquivo longos que nao quebram
+\begin{quote}\small\sloppy
+O que está certo
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Verificador: as 10 regras da seção 2.3 funcionam. Testei cada uma
+  com programas meus, fora da suíte. \texttt{len}, \texttt{append},
+  \texttt{int}, \texttt{float} e \texttt{str} são tratadas como casos
+  especiais. Os erros se acumulam no formato
+  \texttt{arquivo:linha:coluna: error:}, e um programa com erro de tipo
+  não é executado com \texttt{-{}-run}.
+\item Interpretador: os 8 casos válidos e os 6 de erro batem com
+  \texttt{testes/saidas-tp2.txt}. Os 46 programas válidos do
+  repositório dão exatamente a mesma saída que o Python 3. Também testei
+  à parte despacho dinâmico, \texttt{Pai.\_\_init\_\_}, curto-circuito,
+  closures, \texttt{/} entre ints, recursão mútua e índice fora da
+  lista, e tudo funcionou.
+\item CLI: \texttt{-{}-check} e \texttt{-{}-run} funcionam e aparecem
+  no \texttt{-{}-help}.
+\item Relatório: tem 7 páginas mais o apêndice de IA e cobre as 4
+  seções pedidas.
+\item Testes: passam 105 de 106 programas.
+\end{itemize}
+1. Os arquivos \texttt{.out} não estão no GitHub (corrigir)\\
+O \texttt{.gitignore} tem \texttt{*.out} para os arquivos do LaTeX, e
+isso ignora também os \texttt{exemplos/**/*.out}. Por isso:
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item quem clonar o repositório e rodar \texttt{cabal test} não confere
+  a saída de nenhum \texttt{-{}-run}; o teste só pula, sem falhar;
+\item o relatório diz que os \texttt{.out} foram criados, mas eles não
+  existem no repositório.
+\end{itemize}
+Para corrigir na sua máquina:
+\begin{verbatim}
+echo '!exemplos/**/*.out' >> .gitignore
+git add .gitignore exemplos/
+git commit -m "test: inclui as saidas esperadas (.out)"
+git push
+\end{verbatim}
+Se preferir, eu gero os \texttt{.out} a partir da saída atual (já
+conferida com o Python) e faço o commit e o push.\\[4pt]
+2. Versão do Happy (menor, vem do TP1)\\
+O cabal aceita \texttt{happy >=1.20}, mas o resultado muda conforme a
+versão:
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item com o Happy 1.20.1.1 chamado direto, sem as opções que o cabal
+  passa, o programa trava em 8 testes de erro do LALR;
+\item em todas as versões que testei (1.20.1.1, 2.1.1 e 2.1.7),
+  \texttt{erro\_rel.mpy -{}-parse-lalr} dá \texttt{"expected EOF"} em
+  vez de \texttt{"expected NEWLINE"}.
+\end{itemize}
+Isso já acontecia no commit do TP1, então não foi o TP2 que quebrou.
+Pode ser só diferença do meu ambiente (GHC 9.4). Rode
+\texttt{happy -{}-version} aí e fixe essa versão no cabal, para o
+professor compilar igual a você.\\[4pt]
+3. Mensagem da CLI (detalhe)\\
+\texttt{mpyc -{}-run} sem arquivo responde \texttt{"opcao desconhecida:
+-{}-run"}. Seria mais claro dizer que falta o arquivo.
+\end{quote}
+
+\textbf{Resposta.} A ferramenta conferiu os três pontos:
+
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item nenhum \texttt{.out} estava mesmo no repositório. Em vez da
+  exceção sugerida, a regra \texttt{*.out} do \texttt{.gitignore}
+  passou a valer só para \texttt{report/}, e os 49 \texttt{.out}, os
+  mesmos já conferidos com o Python, entraram no repositório. As duas
+  suítes passaram a falhar quando um programa válido não tem
+  \texttt{.out}, em vez de pular a execução;
+\item compilando pelo cabal com o Happy 1.20.1.1, 2.1.7 e 2.2, só o
+  1.20.1.1 deu \texttt{expected EOF} no \texttt{erro\_rel.mpy}, porque
+  a lista de tokens esperados vem vazia, e nenhuma versão travou. O
+  cabal passou a exigir \texttt{happy >=2.1.7 \&\& <2.3}, e o README
+  diz isso;
+\item sem arquivo, \texttt{mpyc -{}-run} passou a dizer que falta o
+  arquivo de entrada, e não que a opção é desconhecida.
+\end{enumerate}
+
+\textbf{Modificações.} O resultado da revisão com o Happy 2.1.7 não se
+repetiu pelo cabal; por isso o limite inferior ficou em 2.1.7, a menor
+versão testada que dá a mensagem certa.
+
 \subsection*{Avaliação}
 
 O código veio da ferramenta, mas a maior parte dos problemas foi
 encontrada pelos testes: os \texttt{.err} do enunciado, que mostraram a
 questão da posição e da linha em branco, e a comparação com o Python,
-que mostrou a regra das variáveis globais. Onde a especificação é
+que mostrou a regra das variáveis globais. A revisão do prompt 5 achou
+o que os testes não pegavam: os \texttt{.out} estavam fora do
+repositório, e para quem clonasse os testes de execução pulavam sem
+avisar. Onde a especificação é
 omissa a ferramenta tomou decisões (escopo por bloco, \texttt{+} entre
 strings, \texttt{==} para qualquer tipo, a regra das globais), e todas
 estão descritas na Seção 2 e no README, para que possam ser avaliadas.

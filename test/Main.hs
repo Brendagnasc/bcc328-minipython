@@ -10,8 +10,9 @@
 --   termina com o erro do arquivo;
 -- * .err nos demais diretorios: erro lexico ou sintatico, e a mensagem
 --   dos tres parsers tem que ser a do arquivo, como no TP1;
--- * sem .err: o programa tem que passar no verificador;
--- * .out: saida esperada da execucao, com a entrada do .in, se houver.
+-- * sem .err: o programa tem que passar no verificador e ter um .out,
+--   a saida esperada da execucao, com a entrada do .in, se houver. Sem
+--   o .out o teste falha, em vez de pular a execucao.
 module Main (main) where
 
 import Control.Monad (forM)
@@ -99,8 +100,10 @@ testar arquivo = do
               esperado = if semantico then fromMaybe "" err else ""
           if erros /= esperado
             then pure [arquivo ++ " (--check): " ++ if null erros then "aceito" else erros]
-            else if semantico || (not execucao && isNothing out)
+            else if semantico
               then pure []
+            else if not execucao && isNothing out
+              then pure [arquivo ++ ": falta o .out com a saida esperada"]
               else executar nome prog entrada out (if execucao then fromMaybe "" err else "")
   where
     executar nome prog entrada out erroEsperado = do

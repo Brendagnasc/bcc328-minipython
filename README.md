@@ -169,8 +169,9 @@ posições incluídas. O resto depende dos arquivos ao lado:
   `--run` termina com esse erro;
 - `.err` nos outros diretórios: erro léxico ou sintático, e a saída de
   cada parser tem que ser o arquivo;
-- sem `.err`: o programa tem que passar no verificador;
-- `.out`: saída esperada de `--run`, com a entrada do `.in`, se houver.
+- sem `.err`: o programa tem que passar no verificador e ter um `.out`,
+  a saída esperada de `--run`, com a entrada do `.in`, se houver; sem o
+  `.out` o teste falha.
 
 As saídas dos programas válidos foram conferidas com o Python 3,
 rodando os mesmos programas sem as anotações de tipo.

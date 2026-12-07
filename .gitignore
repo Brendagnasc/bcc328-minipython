@@ -9,10 +9,11 @@ mpyc
 # Alex e Happy geram fontes .hs a partir de .x e .y
 src/MiniPython/Frontend/Parser/Happy/*.hs
 
-# LaTeX
+# LaTeX. O .out do hyperref fica so em report/: os .out de exemplos/
+# sao as saidas esperadas dos testes e vao para o repositorio.
 *.aux
 *.log
-*.out
+report/*.out
 *.toc
 *.synctex.gz
 *.fls

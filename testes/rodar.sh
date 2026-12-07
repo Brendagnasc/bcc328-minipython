@@ -8,9 +8,9 @@
 #   .err;
 # - .err nos demais diretorios: erro lexico ou sintatico, e a saida de
 #   erro de cada analisador tem que ser o .err, como no TP1;
-# - sem .err: os tres analisadores imprimem a mesma AST e o programa
-#   passa no verificador;
-# - .out: saida esperada de mpyc --run, com a entrada do .in, se houver.
+# - sem .err: os tres analisadores imprimem a mesma AST, o programa
+#   passa no verificador e tem um .out, a saida esperada de mpyc --run
+#   com a entrada do .in, se houver; sem o .out o teste falha.
 #
 # Uso: bash testes/rodar.sh
 
@@ -63,7 +63,9 @@ for src in $(find exemplos -name '*.mpy' | sort); do
       fi
     elif ! "$mpyc" --check "$src" 2> /dev/null; then
       falhou "$src --check"
-    elif [ -f "$out" ] || [ $tipo = execucao ]; then
+    elif [ $tipo = valido ] && [ ! -f "$out" ]; then
+      falhou "$src (falta o .out)"
+    else
       "$mpyc" --run "$src" < "$inp" > "$tmp/out" 2> "$tmp/err"
       status=$?
       if [ $tipo = execucao ]; then

@@ -21,8 +21,10 @@ AST de programas bem tipados.
 ## Compilação
 
 É preciso ter GHC 9.6 e cabal; o Happy é instalado pelo próprio cabal,
-como ferramenta de build. A typed-peg (versão 0.6) vem do Hackage, então
-no primeiro build pode ser necessário atualizar o índice de pacotes:
+como ferramenta de build, numa versão entre 2.1.7 e 2.2, as testadas
+(com o Happy 1.20 uma das mensagens de erro do LALR muda). A typed-peg
+(versão 0.6) vem do Hackage, então no primeiro build pode ser
+necessário atualizar o índice de pacotes:
 
 ```sh
 cabal update

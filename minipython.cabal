@@ -54,7 +54,9 @@ library
                     , typed-peg >=0.6 && <0.7
                     , array >=0.5 && <0.6
     hs-source-dirs:   src
-    build-tool-depends: happy:happy >=1.20
+    -- Testado com o Happy 2.1.7 e 2.2. Com o 1.20.1.1 a lista de tokens
+    -- esperados de um erro muda, e o erro_rel.mpy sai como 'expected EOF'.
+    build-tool-depends: happy:happy >=2.1.7 && <2.3
     default-language: Haskell2010
 
 executable mpyc

@@ -28,6 +28,9 @@ parseArgs :: [String] -> Options
 parseArgs args = case args of
   ["--help"]   -> ShowHelp
   []           -> BadUsage "nenhum arquivo de entrada informado"
+  -- uma opcao conhecida sozinha: falta o arquivo, nao a opcao
+  [flag] | Just _ <- modeOf flag ->
+                  BadUsage ("nenhum arquivo de entrada informado para " ++ flag)
   [file]       -> dispatch ParseRD file
   [flag, file] -> case modeOf flag of
                     Just m  -> dispatch m file
